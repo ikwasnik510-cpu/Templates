@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Automatyczny AI Store</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: white; text-align: center; }
+        .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px; }
+        .card { background: #1e1e1e; border: 2px solid #333; border-radius: 15px; width: 250px; padding: 15px; }
+        .premium { border-color: #ff4500; }
+        .free { border-color: #2ecc71; }
+        button { background: #007bff; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; }
+        #ai-box { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #222; padding: 30px; border: 2px solid white; z-index: 100; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Moje Szablony</h1>
+    <p>Wrzuć film do folderu /templates, a pojawi się tu sam!</p>
+
+    <div class="grid" id="gallery">Wczytywanie szablonów...</div>
+
+    <div id="ai-box">
+        <h3 id="ai-msg">AI analizuje...</h3>
+        <input type="file" id="user-file"><br><br>
+        <button onclick="finish()">Pobierz teraz</button>
+    </div>
+
+    <script>
+        // PODAJ SWOJE DANE:
+        const USERNAME = "ikwasnik510-cpu"; 
+        const REPO = "Templates";
+
+        // ikwasnik Funkcja, która sama sprawdza pliki w folderze /templates
+        async function loadTemplates() {
+            const response = await fetch(`https://api.github.com/repos/${USERNAME}/${REPO}/contents/templates`);
+            const files = await response.json();
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = "";
+
+            files.forEach(file => {
+                if(file.name.endsWith('.mp4')) {
+                    const isPremium = file.name.startsWith('premium');
+                    const card = document.createElement('div');
+                    card.className = `card ${isPremium ? 'premium' : 'free'}`;
+                    card.innerHTML = `
+                        <h4>${isPremium ? '💎 PREMIUM' : '✅ FREE'}</h4>
+                        <p>${file.name.replace('premium_', '').replace('free_', '')}</p>
+                        <button onclick="startAI('${file.name}', ${isPremium})">Wybierz</button>
+                    `;
+                    gallery.appendChild(card);
+                }
+            });
+        }
+
+        function startAI(fileName, premium) {
+            if(premium) {
+                const pay = confirm("Ten szablon kosztuje 100 Robux. Czy kupiłeś go na moim profilu?");
+                if(!pay) return;
+            }
+
+            document.getElementById('ai-box').style.display = 'block';
+            
+            // Logika AI: jeśli nazwa pliku ma więcej niż 15 znaków, AI prosi o WIDEO, jeśli mniej - o FOTO
+            let decision = fileName.length > 15 ? "WIDEO" : "ZDJĘCIE";
+            document.getElementById('ai-msg').innerText = "AI Decyduje: Dodaj " + decision;
+            
+            window.currentFile = fileName;
+        }
+
+        function finish() {
+            if(document.getElementById('user-file').files.length === 0) {
+                alert("Najpierw wgraj swój plik!");
+                return;
+            }
+            alert("Gotowe! Pobieranie szablonu...");
+            window.location.href = `https://raw.githubusercontent.com/${USERNAME}/${REPO}/main/templates/${window.currentFile}`;
+        }
+
+        loadTemplates();
+    </script>
+</body>
+</html>
